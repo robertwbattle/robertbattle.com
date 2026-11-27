@@ -1,0 +1,146 @@
+@font-face {
+  font-family: "Gilmer Light";
+  src: url("fonts/gilmer-light.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gilmer Regular";
+  src: url("fonts/gilmer-regular.woff2") format("woff2");
+  font-display: swap;
+}
+
+body {
+  margin: 0;
+  background: #D9CFE3;
+  color: #150D20;
+  font-family: "Gilmer Regular", sans-serif;
+  font-size: 22px;
+}
+
+a {
+  color: #221433;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 32px;
+  box-sizing: border-box;
+}
+
+header {
+  display: flex;
+  justify-content: flex-end;
+  padding: 32px 0;
+  border-bottom: 1px solid #221433;
+}
+
+nav {
+  display: flex;
+  gap: 32px;
+}
+
+.hero {
+  padding: 160px 0;
+}
+
+.hero-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+}
+
+h1 {
+  margin: 0;
+  max-width: 900px;
+  font-family: "Gilmer Light", sans-serif;
+  font-size: clamp(36px, 5vw, 64px);
+  line-height: 1.15;
+  font-weight: 400;
+}
+
+h2 {
+  margin: 0 0 24px;
+  font-size: 37px;
+  font-weight: 400;
+}
+
+h3 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-weight: 400;
+}
+
+p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* About page */
+.about-section {
+  padding-bottom: 68px;
+}
+
+.prose {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+  max-width: 680px;
+  padding-top: 32px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 48px;
+  padding-top: 32px;
+}
+
+/* Keeps names in braces on one line */
+.n {
+  white-space: nowrap;
+}
+
+/* Resume page */
+.resume-section {
+  padding-bottom: 55px;
+}
+
+.entry {
+  padding: 25px 0 26px;
+}
+
+.entry:first-of-type {
+  padding-top: 32px;
+}
+
+.entry:last-of-type {
+  padding-bottom: 32px;
+}
+
+footer {
+  border-top: 1px solid #221433;
+  padding: 32px 0 48px;
+}
+
+@media (max-width: 480px) {
+  .wrap {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+/* Names in braces are wider than narrow phone screens at 22px */
+@media (max-width: 424px) {
+  .n {
+    white-space: normal;
+  }
+}
