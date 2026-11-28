@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Robert Battle</title>
+<!-- Thanks to Bob Battle for the domain! -->
+<!-- https://www.linkedin.com/in/bobbattle/ -->
 <link rel="preload" href="fonts/gilmer-light.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/gilmer-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
@@ -26,17 +28,17 @@
 <section class="about-section">
 <h2>[ about ]</h2>
 <div class="prose">
-<p>I'm a senior at UNC-Chapel Hill studying mathematics and computer science, graduating in May 2027. I've previously interned twice at <span class="n">{<a href="https://www.redventures.com/">Red Ventures</a>}</span>, where I built internal analytical tools.</p>
-<p>For the past two years I have directed outreach for <span class="n">{<a href="https://hacknc.com/">HackNC</a>}</span>, UNC's annual hackathon. I currently serve as Speaker Pro Tempore of the <span class="n">{<a href="https://senate.unc.edu/">UNC Undergraduate Senate</a>}</span>, and am an active member of the <span class="n">{<a href="https://en.wikipedia.org/wiki/Dialectic_and_Philanthropic_Societies">Dialectic &amp; Philanthropic Societies</a>}</span>.</p>
-<p>In January I'll be joining <span class="n">{<a href="https://slkone.com/">SLKone</a>}</span>, a management and operations consulting firm based in the Triangle area.</p>
+<p>I'm a senior at UNC-Chapel Hill studying mathematics and computer science, graduating in May 2027. I've previously interned twice at <span class="n">{<a href="https://www.redventures.com/" target="_blank">Red Ventures</a>}</span>, where I built internal analytical tools.</p>
+<p>For the past two years I have directed outreach for <span class="n">{<a href="https://hacknc.com/" target="_blank">HackNC</a>}</span>, UNC's annual hackathon. I currently serve as Speaker Pro Tempore of the <span class="n">{<a href="https://senate.unc.edu/" target="_blank">UNC Undergraduate Senate</a>}</span>, and am an active member of the <span class="n">{<a href="https://en.wikipedia.org/wiki/Dialectic_and_Philanthropic_Societies" target="_blank">Dialectic &amp; Philanthropic Societies</a>}</span>.</p>
+<p>In January I'll be joining <span class="n">{<a href="https://slkone.com/" target="_blank">SLKone</a>}</span>, a management and operations consulting firm based in the Triangle area.</p>
 </div>
 </section>
 
 <section class="about-section">
 <h2>[ contact ]</h2>
 <div class="links">
-<a href="mailto:contact@robertbattle.com">$ email</a>
-<a href="https://linkedin.com/in/robertwbattle">$ linkedin</a>
+<a href="mailto:contact@robertbattle.com" target="_blank">$ email</a>
+<a href="https://linkedin.com/in/robertwbattle" target="_blank">$ linkedin</a>
 </div>
 </section>
 </main>
@@ -44,5 +46,49 @@
 <footer>© 2026 Robert Battle</footer>
 
 </div>
+<script>
+(function () {
+  var h1 = document.querySelector(".hero h1");
+  var text = h1.textContent;
+  // Milliseconds to wait before each character
+  var delays = [0, 109, 109, 142, 125, 59, 67, 17, 225, 59, 67, 67, 25, 92, 50, 59, 50, 17, 50, 34, 41, 100, 59, 34, 100, 92, 75, 150];
+  var typed = document.createElement("span");
+  var rest = document.createElement("span");
+  var cursor = document.createElement("span");
+  var bar = document.createElement("span");
+  // The untyped remainder stays in the layout, hidden, so the heading does not shift or rewrap while typing
+  rest.style.visibility = "hidden";
+  // The bar sits in a zero-width wrapper so it takes up no space and cannot move or break the text around it
+  cursor.style.position = "relative";
+  bar.style.position = "absolute";
+  bar.style.left = "0";
+  bar.textContent = "|";
+  cursor.append(bar);
+  typed.setAttribute("aria-hidden", "true");
+  rest.setAttribute("aria-hidden", "true");
+  cursor.setAttribute("aria-hidden", "true");
+  h1.setAttribute("aria-label", text);
+  rest.textContent = text;
+  h1.textContent = "";
+  h1.append(typed, cursor, rest);
+  var i = 0;
+  function step() {
+    i++;
+    typed.textContent = text.slice(0, i);
+    rest.textContent = text.slice(i);
+    if (i < text.length) {
+      setTimeout(step, delays[i]);
+    } else {
+      setInterval(function () {
+        bar.style.visibility = bar.style.visibility === "hidden" ? "" : "hidden";
+      }, 530);
+    }
+  }
+  setTimeout(step, delays[0]);
+})();
+</script>
+<script src="scramble.js"></script>
+<script src="sweep.js"></script>
+<script src="lines.js"></script>
 </body>
 </html>

@@ -68,5 +68,68 @@
 <footer>© 2026 Robert Battle</footer>
 
 </div>
+<script>
+(function () {
+  var h1 = document.querySelector(".hero h1");
+  var text = h1.textContent;
+  // Milliseconds to wait before each character
+  var delays = [0, 109, 109, 142, 125, 59, 67, 17, 225, 59, 67, 67, 25, 92, 50, 59, 50, 17, 50, 34, 41, 100, 59, 34, 100, 92, 75, 150];
+  var typed = document.createElement("span");
+  var rest = document.createElement("span");
+  var cursor = document.createElement("span");
+  var bar = document.createElement("span");
+  // The untyped remainder stays in the layout, hidden, so the heading does not shift or rewrap while typing
+  rest.style.visibility = "hidden";
+  // The bar sits in a zero-width wrapper so it takes up no space and cannot move or break the text around it
+  cursor.style.position = "relative";
+  bar.style.position = "absolute";
+  bar.style.left = "0";
+  bar.textContent = "|";
+  cursor.append(bar);
+  typed.setAttribute("aria-hidden", "true");
+  rest.setAttribute("aria-hidden", "true");
+  cursor.setAttribute("aria-hidden", "true");
+  h1.setAttribute("aria-label", text);
+  rest.textContent = text;
+  h1.textContent = "";
+  h1.append(typed, cursor, rest);
+  var i = 0;
+  function step() {
+    i++;
+    typed.textContent = text.slice(0, i);
+    rest.textContent = text.slice(i);
+    if (i < text.length) {
+      setTimeout(step, delays[i]);
+    } else {
+      setInterval(function () {
+        bar.style.visibility = bar.style.visibility === "hidden" ? "" : "hidden";
+      }, 530);
+    }
+  }
+  setTimeout(step, delays[0]);
+})();
+</script>
+<script>
+(function () {
+  var marks = [];
+  document.querySelectorAll("h3").forEach(function (h3) {
+    var text = h3.firstChild;
+    if (!text || text.nodeType !== 3 || text.data[0] !== ">") return;
+    var mark = document.createElement("span");
+    mark.textContent = ">";
+    text.data = text.data.slice(1);
+    h3.insertBefore(mark, text);
+    marks.push(mark);
+  });
+  setInterval(function () {
+    marks.forEach(function (mark) {
+      mark.style.visibility = mark.style.visibility === "hidden" ? "" : "hidden";
+    });
+  }, 530);
+})();
+</script>
+<script src="scramble.js"></script>
+<script src="sweep.js"></script>
+<script src="lines.js"></script>
 </body>
 </html>
