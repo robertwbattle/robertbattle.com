@@ -32,6 +32,8 @@ a:hover {
   margin: 0 auto;
   padding: 0 32px;
   box-sizing: border-box;
+  /* Lets the sizes below use cqi, the width of the text column (unaffected by side padding or a desktop scrollbar) */
+  container-type: inline-size;
 }
 
 header {
@@ -58,18 +60,30 @@ nav {
   gap: 24px;
 }
 
+/* Below 270px of text column the pdf link shrinks as far as needed to stay on one line */
+.hero-row a {
+  font-size: min(22px, 8.15cqi);
+}
+
 h1 {
   margin: 0;
   max-width: 900px;
+  /* Room for the typing cursor at the end of the last line */
+  padding-right: 0.2em;
   font-family: "Gilmer Light", sans-serif;
-  font-size: clamp(36px, 5vw, 64px);
+  font-size: 64px;
+  /* Below 345px of text column the headline shrinks as far as needed for "// Resume" and the cursor to fit on one line */
+  font-size: min(64px, 18.6cqi);
   line-height: 1.15;
   font-weight: 400;
+  text-wrap: balance;
 }
 
 h2 {
   margin: 0 0 24px;
   font-size: 37px;
+  /* Below 241px of text column the heading shrinks as far as needed for "[ experience ]" to fit on one line */
+  font-size: min(37px, 15.4cqi);
   font-weight: 400;
 }
 
@@ -101,12 +115,16 @@ p {
   display: flex;
   flex-wrap: wrap;
   gap: 48px;
+  /* Below 227px of text column the space between the contact links narrows to keep both on one row */
+  column-gap: min(48px, 100cqi - 179px);
   padding-top: 32px;
 }
 
-/* Keeps names in braces on one line */
+/* Keeps names in braces, and the punctuation after them, on one line.
+   As an inline-block it is measured as one box, which makes Safari move it to the next line instead of letting it run past the edge. */
 .n {
   white-space: nowrap;
+  display: inline-block;
 }
 
 /* Resume page */
@@ -126,6 +144,16 @@ p {
   padding-bottom: 32px;
 }
 
+/* Lines up all entry text with the title text after "> " (20.97px is the width of "> " at the h3 size) */
+.entry h3 {
+  padding-left: 20.97px;
+  text-indent: -20.97px;
+}
+
+.entry p {
+  padding-left: 20.97px;
+}
+
 footer {
   border-top: 1px solid #3A2258;
   padding: 32px 0 48px;
@@ -142,10 +170,17 @@ footer {
 @media (max-width: 424px) {
   .n {
     white-space: normal;
+    display: inline;
   }
 }
 
 ::highlight(sweep) {
+  background-color: #3A2258;
+  color: #FBF7FF;
+}
+
+/* The same colours for browsers without ::highlight, where sweep.js colours per-character spans instead */
+.sweep {
   background-color: #3A2258;
   color: #FBF7FF;
 }

@@ -1,4 +1,7 @@
 (function () {
+  // With the system "reduce motion" setting on, links do not scramble
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
   // Three symbols per letter, chosen from glyphs in Gilmer Regular that resemble the letter
   var lookalikes = {
     a: "@&∂",
@@ -37,7 +40,6 @@
   };
   var fallback = "#%&";
   var swapMs = 65;
-  var maxOffsetMs = 300;
 
   document.querySelectorAll("a").forEach(function (link) {
     var original = link.textContent;
@@ -47,18 +49,21 @@
     // Only the text after "$ " or between the brackets is scrambled
     var first = command ? 2 : bracketed ? 1 : 0;
     var last = bracketed ? original.length - 1 : original.length;
-    var running = false;
+    var text = link.firstChild;
+    var layer = null;
+    var cells = {};
+    var busy = {};
+    var running = 0;
+    var inside = false;
+    var anchor = null;
+    var active = [];
 
-    link.addEventListener("mouseenter", function () {
-      if (running) return;
-      running = true;
+    // While the pointer is over the link, every character is redrawn on a separate layer at its exact position and the link's
+    // own text is made transparent; the link itself never changes size, wraps differently, or moves anything around it
+    function open() {
       var style = getComputedStyle(link);
-      var text = link.firstChild;
       var range = document.createRange();
-
-      // Every character is redrawn on a separate layer at its exact position while the link's own text is made transparent,
-      // so the link never changes size, wraps differently, or moves anything around it
-      var layer = document.createElement("span");
+      layer = document.createElement("span");
       layer.setAttribute("aria-hidden", "true");
       layer.style.position = "absolute";
       layer.style.left = "0";
@@ -66,8 +71,7 @@
       layer.style.pointerEvents = "none";
       layer.style.font = style.font;
       layer.style.color = style.color;
-
-      var cells = [];
+      cells = {};
       for (var i = 0; i < original.length; i++) {
         if (/\s/.test(original[i])) continue;
         range.setStart(text, i);
@@ -83,33 +87,80 @@
         cell.style.textAlign = "center";
         cell.style.whiteSpace = "pre";
         layer.append(cell);
-        if (i >= first && i < last) cells.push(cell);
+        cells[i] = cell;
       }
       document.body.append(layer);
       link.style.textDecorationColor = style.color;
       link.style.color = "transparent";
+    }
 
-      var remaining = cells.length;
-      cells.forEach(function (cell) {
-        var letter = cell.textContent;
-        var symbols = lookalikes[letter] || lookalikes[letter.toLowerCase()] || fallback;
-        var start = Math.random() * maxOffsetMs;
-        for (var j = 0; j < 3; j++) {
-          setTimeout(function (symbol) {
-            cell.textContent = symbol;
-          }, start + j * swapMs, symbols[j]);
-        }
-        setTimeout(function () {
-          cell.textContent = letter;
-          remaining--;
-          if (remaining === 0) {
-            layer.remove();
-            link.style.color = "";
-            link.style.textDecorationColor = "";
-            running = false;
-          }
-        }, start + 3 * swapMs);
-      });
+    // The layer is removed once the pointer has left and every running scramble has finished
+    function close() {
+      if (!layer || inside || running) return;
+      layer.remove();
+      layer = null;
+      link.style.color = "";
+      link.style.textDecorationColor = "";
+    }
+
+    // Replaces character i with its three symbols in turn, then restores it
+    function scramble(i) {
+      var cell = cells[i];
+      if (!cell || busy[i]) return;
+      busy[i] = true;
+      running++;
+      var symbols = lookalikes[original[i]] || lookalikes[original[i].toLowerCase()] || fallback;
+      for (var j = 0; j < 3; j++) {
+        setTimeout(function (symbol) {
+          cell.textContent = symbol;
+        }, j * swapMs, symbols[j]);
+      }
+      setTimeout(function () {
+        cell.textContent = original[i];
+        delete busy[i];
+        running--;
+        close();
+      }, 3 * swapMs);
+    }
+
+    function characterAt(x, y) {
+      var range = document.createRange();
+      for (var i = first; i < last; i++) {
+        range.setStart(text, i);
+        range.setEnd(text, i + 1);
+        var box = range.getBoundingClientRect();
+        if (x >= box.left && x < box.right && y >= box.top && y <= box.bottom) return i;
+      }
+      return null;
+    }
+
+    // Touch is ignored: a tap has no pointer moving across the characters
+    link.addEventListener("pointermove", function (event) {
+      if (event.pointerType === "touch") return;
+      inside = true;
+      if (!layer) open();
+      var i = characterAt(event.clientX, event.clientY);
+      if (i === null) return;
+      // The same rule as the [ heading ] highlight: the first character touched is the anchor, and touched characters within
+      // one of it count as active. Reaching two away makes the pointer's character the new anchor and drops anything more than
+      // one from it. A character scrambles when it becomes active, and again only after it has been dropped and touched again.
+      if (anchor === null || Math.abs(i - anchor) >= 2) {
+        anchor = i;
+        active = active.filter(function (k) {
+          return Math.abs(k - anchor) <= 1;
+        });
+      }
+      if (active.indexOf(i) === -1) {
+        active.push(i);
+        scramble(i);
+      }
+    });
+
+    link.addEventListener("pointerleave", function () {
+      inside = false;
+      anchor = null;
+      active = [];
+      close();
     });
   });
 })();

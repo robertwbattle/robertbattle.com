@@ -1,6 +1,8 @@
 (function () {
   var groupLength = 5;
   var stepMs = 60;
+  // With the system "reduce motion" setting on, the "~~~~~" stays where it starts
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Replaces a 1px border with a 1px-tall row of "-" characters in which one "~~~~~" group travels and wraps around
   function animate(owner, side, direction) {
@@ -10,7 +12,7 @@
     line.style.height = "1px";
     line.style.lineHeight = "1px";
     line.style.display = "flex";
-    // Nudges the dashes down so they sit where the 1px border was
+    // Nudges the dashes down to where the 1px border was
     line.style.position = "relative";
     line.style.top = "0.1em";
     line.style.color = color;
@@ -32,13 +34,15 @@
       var count = Math.max(1, Math.floor(width / advance));
       line.textContent = "";
       cells = [];
-      // Each character gets an equal-width cell so the row spans the full width and "~" (wider than "-") never shifts the others
+      // Each character gets an equal-width cell: the row spans the full width and "~" (wider than "-") never shifts the others
       for (var i = 0; i < count; i++) {
         var cell = document.createElement("span");
         cell.textContent = "-";
         cell.style.flex = "1 1 0";
         cell.style.minWidth = "0";
-        cell.style.textAlign = "center";
+        // Flex centring keeps "~" centred even though its advance is wider than the cell, which keeps its ink inside the line's ends
+        cell.style.display = "flex";
+        cell.style.justifyContent = "center";
         line.append(cell);
         cells.push(cell);
       }
@@ -67,6 +71,7 @@
     }).observe(line);
     document.fonts.ready.then(build);
 
+    if (still) return;
     setInterval(function () {
       if (!cells.length) return;
       offset = (offset + direction + cells.length) % cells.length;
