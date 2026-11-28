@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/*[|template_title|]*/0</title>
+<link rel="preload" href="../fonts/gilmer-light.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/gilmer-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<nav>
+<a href="../index.html">$ about</a>
+<a href="../resume.html">$ resume</a>
+<a href="index.html">$ engl300</a>
+</nav>
+</header>
+
+<main>
+<section class="hero">
+<h1>/*[|template_instructions|]*/0</h1>
+</section>
+
+<section class="about-section">
+<!-- Stays hidden while a remembered password is tried, which keeps the form from flashing before the page decrypts -->
+<form id="staticrypt-form" class="unlock" action="#" method="post" hidden>
+<input id="staticrypt-password" type="password" name="password" placeholder="/*[|template_placeholder|]*/0" aria-label="Password" autocomplete="current-password">
+<label id="staticrypt-remember-label" hidden><input id="staticrypt-remember" type="checkbox" name="remember"> /*[|template_remember|]*/0</label>
+<button type="submit">/*[|template_button|]*/0</button>
+</form>
+</section>
+</main>
+
+<footer>© 2026 Robert Battle</footer>
+
+</div>
+<script>
+// These values are filled in by StatiCrypt when the page is encrypted
+const staticryptInitiator = /*[|js_staticrypt|]*/ 0;
+const templateError = "/*[|template_error|]*/0",
+  isRememberEnabled = /*[|is_remember_enabled|]*/ 0,
+  staticryptConfig = /*[|staticrypt_config|]*/ 0;
+
+const staticrypt = staticryptInitiator.init(staticryptConfig, {
+  rememberExpirationKey: "staticrypt_expiration",
+  rememberPassphraseKey: "staticrypt_passphrase",
+  replaceHtmlCallback: null,
+  clearLocalStorageCallback: null,
+});
+
+window.onload = async function () {
+  const { isSuccessful } = await staticrypt.handleDecryptOnLoad();
+  if (isSuccessful) return;
+  document.getElementById("staticrypt-form").hidden = false;
+  if (isRememberEnabled) document.getElementById("staticrypt-remember-label").hidden = false;
+  document.getElementById("staticrypt-password").focus();
+};
+
+document.getElementById("staticrypt-form").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  const password = document.getElementById("staticrypt-password").value;
+  const remember = document.getElementById("staticrypt-remember").checked;
+  const { isSuccessful } = await staticrypt.handleDecryptionOfPage(password, remember);
+  if (!isSuccessful) alert(templateError);
+});
+</script>
+<script src="../scramble.js"></script>
+<script src="../lines.js"></script>
+</body>
+</html>
