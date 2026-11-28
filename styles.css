@@ -111,6 +111,11 @@ p {
   padding-top: 32px;
 }
 
+/* Prose with no heading above it starts at the top of its section */
+.prose:first-child {
+  padding-top: 0;
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;
