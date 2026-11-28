@@ -57,8 +57,7 @@ Build only what is asked, in its plainest form, consistent with the existing pag
 - `_engl300/template.html`: StatiCrypt password page in the site's design.
 - `_engl300/build.js`: encrypts every `src/*.html` into `engl300/`. The password page takes its `<title>` and headline from the source page.
 - `_engl300/.staticrypt.json`: salt, created on the first build. Committed (not secret); keeping it lets 'Remember me' unlock all pages with one password.
-- `engl300/pdf.js`: turns the embedded base64 PDF into the viewer after decryption. The iframe's `data-filename` sets the name the viewer's download button suggests.
-- `engl300/pdf-sw.js`: service worker that serves the decrypted PDF from the browser cache at `engl300/pdf/<data-filename>`, so the download gets a readable name instead of a blob id. Falls back to a blob URL where service workers are unavailable.
+- `engl300/pdf.js`: turns the embedded base64 PDF into a blob URL for the viewer and the `[ download pdf ]` link after decryption. The viewer's own download button names the file after the blob's random id; the link's `download` attribute gives the readable name. Do not serve the PDF from a path through a service worker: Chrome's viewer re-fetches that path from the network on download, which returns GitHub's 404 page. `pdf.js` also unregisters the service worker an earlier version installed.
 - The ENGL 300 resume is separate from `/resume.html` and `/resume.pdf`. Neither links to or reuses the other.
 - Underscore folders are not published by GitHub Pages (Jekyll). Do not add a `.nojekyll` file.
 

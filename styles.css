@@ -60,7 +60,9 @@ nav {
   gap: 24px;
 }
 
-/* Below 270px of text column the pdf note shrinks as far as needed to stay on one line */
+/* Below 270px of text column the pdf link or note shrinks as far as needed to stay on one line.
+   Only direct children: the headline's typing script puts spans inside the h1. */
+.hero-row > a,
 .hero-row > span {
   font-size: min(22px, 8.15cqi);
 }
