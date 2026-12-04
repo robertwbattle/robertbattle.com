@@ -38,6 +38,10 @@
 
 </div>
 <script>
+// A headline with a long word gets the smaller size that its unlocked page uses
+const hero = document.querySelector(".hero");
+if (/\S{13}/.test(hero.textContent)) hero.classList.add("long");
+
 // These values are filled in by StatiCrypt when the page is encrypted
 const staticryptInitiator = ((function(){
   const exports = {};

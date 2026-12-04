@@ -81,6 +81,11 @@ h1 {
   text-wrap: balance;
 }
 
+/* Fits "Recommendation" and the cursor on one line */
+.long h1 {
+  font-size: min(64px, 11.5cqi);
+}
+
 h2 {
   margin: 0 0 24px;
   font-size: 37px;
@@ -180,6 +185,97 @@ p {
   margin-top: 32px;
 }
 
+.editing {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 68px;
+}
+
+.document {
+  width: 66.667%;
+}
+
+.page {
+  position: relative;
+  width: 80%;
+  margin: 0 auto;
+}
+
+.page img {
+  display: block;
+  width: 100%;
+}
+
+.edit {
+  position: absolute;
+}
+
+.links a[aria-current] {
+  text-decoration: underline;
+}
+
+/* Stays in view while the document scrolls; long comparisons scroll inside it */
+.comparison {
+  position: sticky;
+  top: 0;
+  width: 33.333%;
+  /* Puts the text halfway between the column's own edge and the edge of the page image */
+  margin-left: calc(-3.333% - 16px);
+  max-height: 100vh;
+  overflow-y: auto;
+  padding: 32px;
+  box-sizing: border-box;
+}
+
+.comparison p {
+  margin-bottom: 24px;
+}
+
+.comparison button {
+  display: none;
+  float: right;
+  /* Above the comparison while it animates */
+  position: relative;
+  z-index: 1;
+  font: inherit;
+}
+
+/* Smaller text where there is little room for the comparison */
+@media (max-width: 900px), (max-height: 600px) {
+  .comparison {
+    padding: 12px 20px;
+    font-size: 16px;
+  }
+
+  .comparison h3 {
+    margin-bottom: 4px;
+    font-size: 18px;
+  }
+
+  .comparison p {
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+}
+
+/* Runs each time a comparison is unhidden */
+.comparison > div {
+  animation: appear 250ms ease-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comparison > div {
+    animation: none;
+  }
+}
+
 .unlock {
   display: flex;
   flex-wrap: wrap;
@@ -201,6 +297,51 @@ footer {
   .wrap {
     padding-left: 20px;
     padding-right: 20px;
+  }
+}
+
+/* On narrow screens the comparison sits below the document, held at the bottom of the screen */
+@media (max-width: 768px) {
+  .editing {
+    flex-direction: column;
+  }
+
+  .document,
+  .page,
+  .comparison {
+    width: 100%;
+  }
+
+  .comparison {
+    top: auto;
+    bottom: 0;
+    margin-left: 0;
+    max-height: 50vh;
+    background: #FBF7FF;
+  }
+
+  .comparison button {
+    display: block;
+  }
+
+  .comparison.empty {
+    display: none;
+  }
+}
+
+@media print {
+  .comparison {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .comparison > div {
+    break-inside: avoid;
+  }
+
+  .comparison button {
+    display: none;
   }
 }
 
